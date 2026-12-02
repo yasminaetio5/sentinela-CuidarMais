@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atendimento</title><link rel="stylesheet" href="css/style.css"></head>
+<body><div class="container"><h2>Atendimento</h2>
+<label for="nome">Nome</label><input id="nome" required>
+<label for="cpf">CPF</label><input id="cpf" required>
+<label for="tipo">Tipo</label><select id="tipo"><option value="Convenio">Convênio</option><option value="Particular">Particular</option></select>
+<button type="button" id="cadastrar">Cadastrar</button><p id="mensagem" role="status"></p></div>
+<script>
+document.getElementById("cadastrar").addEventListener("click", async () => {
+ const mensagem=document.getElementById("mensagem");
+ const dados={nome:document.getElementById("nome").value.trim(),cpf:document.getElementById("cpf").value.trim(),tipo:document.getElementById("tipo").value};
+ if(!dados.nome||!dados.cpf){mensagem.textContent="Preencha nome e CPF.";return;}
+ try{
+  const r=await fetch("/atendimento",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(dados)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.erro||"Falha ao cadastrar paciente.");
+  mensagem.textContent="Paciente cadastrado e enviado para triagem.";
+  document.getElementById("nome").value="";document.getElementById("cpf").value="";
+ }catch(e){mensagem.textContent=e.message;}
+});
+</script>\n<script>
+/* Atalho Ctrl+A para abrir o painel administrativo.
+   Em campos de texto, o atalho normal de selecionar tudo é preservado. */
+document.addEventListener("keydown", function (event) {
+    if (!event.ctrlKey || event.altKey || event.shiftKey ||
+        String(event.key).toLowerCase() !== "a") return;
+
+    const alvo = event.target;
+    const editavel = alvo && (
+        alvo.isContentEditable ||
+        /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName)
+    );
+    if (editavel) return;
+
+    event.preventDefault();
+    window.location.href = "admin.html";
+});
+</script>
+</body></html>

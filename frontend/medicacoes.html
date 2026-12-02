@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>💊 Medicações Prescritas</h2>
+
+  <!-- IMPLEMENTADO: local onde a lista de medicações será exibida -->
+  <div id="listaMedicacoes"></div>
+
+</div>
+
+<script>
+
+async function carregarMedicacoesPrescritas() {
+  const div = document.getElementById("listaMedicacoes");
+  try {
+    const resposta = await fetch("/medicacoes");
+    if (!resposta.ok) throw new Error("Não foi possível carregar medicações.");
+    const data = await resposta.json();
+    div.replaceChildren();
+    if (!Array.isArray(data) || data.length === 0) {
+      const vazio = document.createElement("p");
+      vazio.textContent = "Nenhuma medicação prescrita.";
+      div.appendChild(vazio);
+      return;
+    }
+    data.forEach(c => {
+      const card = document.createElement("div"); card.className = "card";
+      const titulo = document.createElement("h3"); titulo.textContent = c.paciente || "Paciente não informado";
+      card.appendChild(titulo);
+      [["Medicação",c.medicacao],["Diagnóstico",c.diagnostico],["Observações",c.obs||"Nenhuma"]].forEach(([label,value])=>{
+        const p=document.createElement("p"), b=document.createElement("b");
+        b.textContent=label+": "; p.append(b,document.createTextNode(value||"Não informado")); card.appendChild(p);
+      });
+      div.appendChild(card);
+    });
+  } catch(erro) {
+    console.error("Erro ao carregar medicações:",erro);
+    div.textContent="Erro ao carregar medicações. Verifique o servidor.";
+  }
+}
+
+carregarMedicacoesPrescritas();
+
+</script>
+
+\n<script>
+/* Atalho Ctrl+A para abrir o painel administrativo.
+   Em campos de texto, o atalho normal de selecionar tudo é preservado. */
+document.addEventListener("keydown", function (event) {
+    if (!event.ctrlKey || event.altKey || event.shiftKey ||
+        String(event.key).toLowerCase() !== "a") return;
+
+    const alvo = event.target;
+    const editavel = alvo && (
+        alvo.isContentEditable ||
+        /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName)
+    );
+    if (editavel) return;
+
+    event.preventDefault();
+    window.location.href = "admin.html";
+});
+</script>
+</body>
+</html>
